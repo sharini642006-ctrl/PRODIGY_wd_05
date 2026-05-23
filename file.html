@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Weather App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #2193b0, #6dd5ed);
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+    }
+    .weather-box {
+      background: rgba(0,0,0,0.3);
+      padding: 20px;
+      border-radius: 10px;
+      display: inline-block;
+      margin-top: 20px;
+    }
+    input {
+      padding: 10px;
+      border-radius: 5px;
+      border: none;
+      margin-right: 10px;
+    }
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 5px;
+      background: #004e92;
+      color: #fff;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #003366;
+    }
+  </style>
+</head>
+<body>
+  <h1>Weather App</h1>
+  <p>Enter a city or use your current location:</p>
+  <input type="text" id="cityInput" placeholder="Enter city name">
+  <button onclick="getWeatherByCity()">Search</button>
+  <button onclick="getWeatherByLocation()">Use My Location</button>
+
+  <div id="weather" class="weather-box"></div>
+
+  <script>
+    const apiKey = "YOUR_API_KEY_HERE";
+
+    async function getWeatherByCity() {
+      const city = document.getElementById("cityInput").value;
+      if (!city) {
+        alert("Please enter a city name.");
+        return;
+      }
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+      fetchWeather(url);
+    }
+
+    function getWeatherByLocation() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(position => {
+          const lat = position.coords.latitude;
+          const lon = position.coords.longitude;
+          const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
+          fetchWeather(url);
+        }, () => {
+          alert("Unable to retrieve your location.");
+        });
+      } else {
+        alert("Geolocation is not supported by this browser.");
+      }
+    }
+
+    async function fetchWeather(url) {
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+        displayWeather(data);
+      } catch (error) {
+        alert("Error fetching weather data.");
+      }
+    }
+
+    function displayWeather(data) {
+      if (data.cod !== 200) {
+        document.getElementById("weather").innerHTML = `<p>${data.message}</p>`;
+        return;
+      }
+      const weatherDiv = document.getElementById("weather");
+      weatherDiv.innerHTML = `
+        <h2>${data.name}, ${data.sys.country}</h2>
+        <p><strong>${data.weather[0].main}</strong> - ${data.weather[0].description}</p>
+        <p>🌡 Temperature: ${data.main.temp} °C</p>
+        <p>💧 Humidity: ${data.main.humidity}%</p>
+        <p>🌬 Wind Speed: ${data.wind.speed} m/s</p>
+      `;
+    }
+  </script>
+</body>
+</html>
